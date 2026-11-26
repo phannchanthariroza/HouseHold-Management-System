@@ -73,7 +73,8 @@ spec:
               mountPath: /var/log/household
       volumes:
         - name: shared-logs
-          emptyDir: {}
+          persistentVolumeClaim:
+            claimName: gateway-logs-pvc
 ---
 apiVersion: apps/v1
 kind: Deployment

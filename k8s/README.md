@@ -34,6 +34,7 @@ Copy-Item .\k8s\secret-template.yaml .\k8s\secret.yaml
 kubectl apply -f .\k8s\namespace.yaml
 kubectl apply -f .\k8s\secret.yaml
 kubectl apply -f .\k8s\configmap.yaml
+kubectl apply -f .\k8s\pvc.yaml
 kubectl apply -f .\k8s\deployment.yaml
 kubectl apply -f .\k8s\services.yaml
 kubectl apply -f .\k8s\ingress.yaml
@@ -91,6 +92,8 @@ kubectl -n household logs $pod -c log-reader --tail=20
 Send a gateway request before running the log commands. The `api-gateway`
 container writes stdout/stderr to
 `/var/log/household/gateway.log`. The `log-reader` sidecar reads that same
-`emptyDir` volume, demonstrating shared data access by two containers in one
-Pod. The volume is Pod-local and is recreated when the Pod is replaced; use a
-cloud log sink for retention.
+PVC-backed volume. Both Gateway replicas mount the same claim. The claim uses
+Minikube's `standard` StorageClass and `ReadWriteOnce`, which is suitable for
+this single-node Minikube cluster. For a multi-node cluster, use a storage
+provisioner that supports `ReadWriteMany` if the Pods may run on different
+nodes.
