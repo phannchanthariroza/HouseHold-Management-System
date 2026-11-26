@@ -144,6 +144,14 @@ curl -i http://localhost:8080/health
 Use only the EC2-1 public IP in Postman. Keep ports `3000`-`3004` private
 and allow backend traffic only from approved security groups or private IPs.
 
+## Kubernetes deployment
+
+The Kubernetes/Minikube deployment uses MongoDB Atlas as the external database,
+keeps every microservice except the API Gateway on a `ClusterIP` service, and
+configures Fanout DNS through an Ingress hostname. Follow
+[`k8s/README.md`](k8s/README.md) for image builds, secret setup, deployment,
+DNS, and shared-volume verification.
+
 ## Load-balancing evidence
 
 Send this request several times:

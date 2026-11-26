@@ -8,6 +8,12 @@ services:
       LOGIN_URL: http://login-service:3002
       HOUSEHOLD_URL: http://household-service:3003
       CHORE_URL: http://chore-service:3004
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))\""]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
     ports:
       - "3000:3000"
     depends_on:
@@ -22,6 +28,12 @@ services:
     build: ./registration-service
     env_file: .env
     environment: { PORT: 3001 }
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3001/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))\""]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
     restart: unless-stopped
     networks: [household-net]
 
@@ -29,6 +41,12 @@ services:
     build: ./login-service
     env_file: .env
     environment: { PORT: 3002 }
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3002/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))\""]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
     restart: unless-stopped
     networks: [household-net]
 
@@ -36,6 +54,12 @@ services:
     build: ./household-service
     env_file: .env
     environment: { PORT: 3003 }
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3003/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))\""]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
     restart: unless-stopped
     networks: [household-net]
 
@@ -43,6 +67,12 @@ services:
     build: ./chore-service
     env_file: .env
     environment: { PORT: 3004 }
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3004/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))\""]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
     restart: unless-stopped
     networks: [household-net]
 
@@ -55,6 +85,12 @@ services:
     depends_on:
       - api-gateway
       - chore-service
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1:8080/health >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     restart: unless-stopped
     networks: [household-net]
 

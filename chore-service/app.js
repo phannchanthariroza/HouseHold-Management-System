@@ -29,7 +29,7 @@ app.get("/chores", async (req, res) => {
   try {
     const filter = isAdmin(req) ? {} : { assignedTo: userId(req) };
     const chores = await Chore.find(filter).sort({ createdAt: -1 });
-    return res.json({ success: true, count: chores.length, data: chores });
+    return res.json({ success: true, instance: instanceName, count: chores.length, data: chores });
   } catch (error) {
     console.error("Chore list error:", error.message);
     return res.status(500).json({ success: false, message: "Could not retrieve chores" });
@@ -43,7 +43,7 @@ app.get("/chores/:id", async (req, res) => {
     if (!isAdmin(req) && String(chore.assignedTo) !== userId(req)) {
       return res.status(403).json({ success: false, message: "Forbidden" });
     }
-    return res.json({ success: true, data: chore });
+    return res.json({ success: true, instance: instanceName, data: chore });
   } catch (error) {
     return res.status(400).json({ success: false, message: "Invalid chore ID" });
   }
@@ -60,7 +60,7 @@ app.post("/chores", async (req, res) => {
       status: req.body.status,
       dueDate: req.body.dueDate
     });
-    return res.status(201).json({ success: true, data: chore });
+    return res.status(201).json({ success: true, instance: instanceName, data: chore });
   } catch (error) {
     if (error.name === "ValidationError" || error.name === "CastError") {
       return res.status(400).json({ success: false, message: "Invalid chore data", details: error.message });
@@ -90,7 +90,7 @@ app.patch("/chores/:id", async (req, res) => {
     }
 
     await chore.save();
-    return res.json({ success: true, data: chore });
+    return res.json({ success: true, instance: instanceName, data: chore });
   } catch (error) {
     return res.status(400).json({ success: false, message: "Invalid chore update", details: error.message });
   }
@@ -101,7 +101,7 @@ app.delete("/chores/:id", async (req, res) => {
   try {
     const chore = await Chore.findByIdAndDelete(req.params.id);
     if (!chore) return res.status(404).json({ success: false, message: "Chore not found" });
-    return res.json({ success: true, message: "Chore deleted" });
+    return res.json({ success: true, instance: instanceName, message: "Chore deleted" });
   } catch (error) {
     return res.status(400).json({ success: false, message: "Invalid chore ID" });
   }

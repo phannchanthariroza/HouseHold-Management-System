@@ -1,0 +1,39 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: household-admin-seed
+  namespace: household
+spec:
+  backoffLimit: 1
+  template:
+    metadata:
+      labels:
+        app: household-admin-seed
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: admin-seed
+          image: household/registration-service:1.0
+          imagePullPolicy: IfNotPresent
+          command: ["node", "seed-admin.js"]
+          env:
+            - name: MONGODB_URI
+              valueFrom:
+                secretKeyRef:
+                  name: household-secrets
+                  key: MONGODB_URI
+            - name: ADMIN_NAME
+              valueFrom:
+                secretKeyRef:
+                  name: household-secrets
+                  key: ADMIN_NAME
+            - name: ADMIN_EMAIL
+              valueFrom:
+                secretKeyRef:
+                  name: household-secrets
+                  key: ADMIN_EMAIL
+            - name: ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: household-secrets
+                  key: ADMIN_PASSWORD
